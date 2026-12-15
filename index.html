@@ -1,338 +1,873 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎵 叫醒点歌 & 节目板</title>
-    <style>
-        :root {
-            --bg: #f0f4f8; --card: #ffffff; --primary: #5b9bd5; --primary-hover: #4a89c4;
-            --text: #2d3a4a; --text-secondary: #5e6f82; --border: #dce3ea; --muted: #8a9bb5;
-            --danger: #c4686e; --shadow: 0 2px 12px rgba(0, 0, 0, 0.04); --radius: 16px; --input-bg: #f7f9fc;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; }
-        .container { max-width: 720px; width: 100%; }
-        .header { text-align: center; margin-bottom: 24px; }
-        .header h1 { font-size: 1.8rem; font-weight: 600; color: #2d3a4a; }
-        .header p { color: var(--text-secondary); margin-top: 4px; font-size: 0.9rem; }
-        .countdown { background: #e3f0fa; border-radius: 12px; padding: 10px 18px; text-align: center; font-weight: 500; color: #2d3a4a; margin-bottom: 16px; }
-        .countdown span { font-weight: 700; color: var(--primary); }
-        .card { background: var(--card); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); margin-bottom: 16px; border: 1px solid var(--border); }
-        .card h2 { font-size: 1.2rem; margin-bottom: 16px; color: #2d3a4a; }
-        .type-switch { display: flex; gap: 8px; margin-bottom: 16px; }
-        .type-btn { background: transparent; border: 1px solid var(--border); border-radius: 20px; padding: 8px 18px; font-size: 0.9rem; color: var(--text-secondary); cursor: pointer; }
-        .type-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-        .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-        .form-group { flex: 1; min-width: 140px; }
-        .form-group label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-secondary); }
-        .form-group input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; outline: none; background: var(--input-bg); }
-        .btn { background: var(--primary); color: white; border: none; border-radius: 10px; padding: 10px 20px; font-size: 0.95rem; font-weight: 500; cursor: pointer; }
-        .btn:hover { background: var(--primary-hover); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
-        .btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
-        .filter-bar { display: flex; gap: 10px; margin-bottom: 14px; }
-        .filter-btn { background: #eef3fa; border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 0.8rem; cursor: pointer; }
-        .filter-btn.active { background: var(--primary); color: white; }
-        .table-wrapper { overflow-x: auto; margin-top: 10px; }
-        table { width: 100%; border-collapse: collapse; min-width: 480px; font-size: 0.9rem; }
-        th { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 0.8rem; cursor: pointer; }
-        td { padding: 10px 8px; border-bottom: 1px solid #f0f2f5; }
-        .type-badge { display: inline-block; background: #f0f4ff; color: #3b6cb4; border-radius: 12px; padding: 2px 10px; font-size: 0.78rem; }
-        .type-badge.show { background: #fef6e4; color: #b7791f; }
-        .delete-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1rem; }
-        .actions { display: flex; justify-content: space-between; margin-top: 16px; flex-wrap: wrap; gap: 8px; }
-        .empty-message { text-align: center; padding: 30px; color: var(--muted); }
-        .badge { background: #eef3fa; color: #3b6cb4; border-radius: 12px; padding: 2px 12px; font-size: 0.8rem; margin-left: 8px; }
-        .admin-tag { background: var(--primary); color: white; border-radius: 12px; padding: 2px 10px; font-size: 0.7rem; margin-left: 6px; }
-        .login-bar { display: flex; gap: 8px; align-items: center; }
-        .login-bar input { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); width: 120px; }
-        @media (max-width: 500px) {
-            .form-row { flex-direction: column; }
-            .btn { width: 100%; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>随机抽取</title>
+  <style>
+    :root {
+      /* 中调低饱和：浅灰蓝为主，搭配灰绿、藕粉点缀 */
+      --bg: #d6e0e8;
+      --panel: #edf2f6;
+      --panel-2: #e3ebf1;
+      --card: #f8fbfd;
+      --text: #2c3d4d;
+      --text-sub: #5b6d7e;
+      --border: #b7c7d4;
+      --accent-blue: #62879f;
+      --accent-blue-dark: #4f7288;
+      --accent-green: #779b8c;
+      --accent-pink: #c39a9f;
+      --danger: #b47a7e;
+      --shadow: 0 6px 18px rgba(45, 66, 84, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 0;
+    }
+
+    header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .header-tip {
+      font-size: 18px;
+      color: var(--text-sub);
+      background: var(--panel);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(360px, 0.85fr);
+      gap: 20px;
+      min-height: 0;
+    }
+
+    .left-panel,
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* 左侧结果区 */
+    .stage {
+      flex: 1;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 400px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-placeholder {
+      font-size: 26px;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .results-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-left: 10px solid var(--accent-green);
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 150px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .result-card.rolling {
+      border-left-color: var(--accent-blue);
+      background: #eff5f9;
+    }
+
+    .result-card.revealed {
+      border-left-color: var(--accent-green);
+      background: #f8fbfd;
+      transform: scale(1.01);
+    }
+
+    .result-id {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent-blue-dark);
+      letter-spacing: 1px;
+    }
+
+    .result-name {
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .result-card.rolling .result-name {
+      color: var(--accent-blue);
+    }
+
+    /* 抽取按钮区 */
+    .action-bar {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .btn-draw {
+      flex: 1;
+      height: 78px;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent-blue);
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 4px 0 var(--accent-blue-dark);
+    }
+
+    .btn-draw:hover:not(:disabled) {
+      background: #577b93;
+    }
+
+    .btn-draw:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--accent-blue-dark);
+    }
+
+    .btn-draw:disabled {
+      background: #9bb0bf;
+      box-shadow: 0 4px 0 #8399a8;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      font-size: 18px;
+      color: var(--text-sub);
+      min-width: 190px;
+      text-align: right;
+    }
+
+    /* 右侧设置区 */
+    .settings {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 17px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .field input[type="number"] {
+      width: 100%;
+      height: 46px;
+      padding: 0 12px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .field input[type="number"]:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(98, 135, 159, 0.18);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .switch-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .switch-label strong {
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .switch-label span {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* 自定义开关 */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 58px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #b9c8d4;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 24px;
+      width: 24px;
+      left: 4px;
+      bottom: 4px;
+      background: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent-green);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(26px);
+    }
+
+    .btn-reset-repeat {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent-pink);
+      background: #f6ecee;
+      color: #7d555a;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-reset-repeat:hover {
+      background: #eedfe2;
+    }
+
+    /* 历史记录区 */
+    .history-panel {
+      flex: 1;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 220px;
+    }
+
+    .btn-clear-history {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--danger);
+      background: #f7ebec;
+      color: #8b5156;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-clear-history:hover {
+      background: #f0dcdf;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .history-empty {
+      font-size: 17px;
+      color: var(--text-sub);
+      text-align: center;
+      padding: 26px 0;
+    }
+
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent-blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-time {
+      font-size: 14px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .btn-del-one {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-del-one:hover {
+      background: #f5e2e4;
+    }
+
+    .history-names {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .result-name {
+        font-size: 36px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🌞 叫醒点歌台 · 节目板</h1>
-            <p>中午叫醒服务 — 匿名点歌 / 点节目</p>
-        </div>
+  <header>
+    <h1>随机抽取</h1>
+    <div class="header-tip" id="poolTip">当前名单共 46 人</div>
+  </header>
 
-        <div class="countdown" id="countdownBox">
-            ⏰ 距离今天中午 <span id="wakeupTime">12:00</span> 还有 <span id="countdownDisplay">计算中...</span>
+  <div class="layout">
+    <!-- 左侧：抽取舞台 -->
+    <div class="left-panel">
+      <section class="panel stage" id="stage">
+        <div class="stage-placeholder" id="placeholder">
+          点击下方「开始抽取」按钮<br />即可开始
         </div>
+        <div class="results-grid" id="resultsGrid" style="display: none;"></div>
+      </section>
 
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <span id="adminStatus">🔓 游客模式（仅可提交）</span>
-                <div class="login-bar">
-                    <input type="password" id="passwordInput" placeholder="管理员密码" autocomplete="off">
-                    <button class="btn btn-sm" id="loginBtn">🔐 登录</button>
-                    <button class="btn btn-sm btn-outline" id="logoutBtn" style="display:none;">退出</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>✍️ 添加内容</h2>
-            <div class="type-switch">
-                <button class="type-btn active" data-type="song">🎵 点歌</button>
-                <button class="type-btn" data-type="show">📺 点节目</button>
-            </div>
-            <div class="form-row" id="formFields"></div>
-        </div>
-
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                <h2 style="margin-bottom: 0;">📋 汇总列表 <span class="badge" id="countBadge">0项</span><span class="admin-tag" id="adminModeTag" style="display:none;">管理员</span></h2>
-                <div class="filter-bar">
-                    <button class="filter-btn active" data-filter="all">全部</button>
-                    <button class="filter-btn" data-filter="today">📅 只看今天</button>
-                </div>
-            </div>
-            <div class="table-wrapper">
-                <table id="mainTable">
-                    <thead>
-                        <tr>
-                            <th>类型</th>
-                            <th data-sort="name">名称</th>
-                            <th data-sort="extra">附加信息</th>
-                            <th data-sort="time">时间</th>
-                            <th id="actionHeader">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <tr class="empty-message"><td colspan="5">加载中...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="actions">
-                <span style="color: var(--muted); font-size:0.8rem;">💡 数据实时同步</span>
-                <div style="display: flex; gap: 8px;">
-                    <button class="btn btn-outline btn-sm" id="clearOldBtn" style="display:none;">🗂️ 删除今天之前</button>
-                    <button class="btn btn-outline btn-sm" id="clearAllBtn" style="display:none;">🗑️ 清空全部</button>
-                </div>
-            </div>
-        </div>
+      <section class="panel action-bar">
+        <button class="btn-draw" id="btnDraw">开始抽取</button>
+        <div class="status-msg" id="statusMsg"></div>
+      </section>
     </div>
 
-    <script>
-        // ==========================================
-        // 这里是你的数据仓库链接（已更新）
-        const API_URL = 'https://jsonkeeper.com/b/O1ABN';
-        // ==========================================
+    <!-- 右侧：设置与历史 -->
+    <div class="right-panel">
+      <section class="panel settings">
+        <div class="panel-title">抽取设置</div>
 
-        const ADMIN_PASSWORD = 'admin123';
-        const WAKEUP_HOUR = 12;
-        const WAKEUP_MINUTE = 0;
+        <div class="form-row">
+          <div class="field">
+            <label for="countInput">抽取人数</label>
+            <input type="number" id="countInput" min="1" step="1" value="1" />
+          </div>
+          <div class="field">
+            <label>学号范围（从 ~ 到）</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="rangeStart" min="1" max="48" step="1" value="1" />
+              <span style="font-size:20px; color:var(--text-sub);">~</span>
+              <input type="number" id="rangeEnd" min="1" max="48" step="1" value="48" />
+            </div>
+          </div>
+        </div>
 
-        let isAdmin = sessionStorage.getItem('isAdmin') === 'true';
-        let currentType = 'song';
-        let allItems = [];
-        let filterMode = 'all';
+        <div class="switch-row">
+          <div class="switch-label">
+            <strong>防重复抽取</strong>
+            <span>开启后，抽中过的人后续不再出现</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="noRepeatSwitch" />
+            <span class="slider"></span>
+          </label>
+        </div>
 
-        const formFields = document.getElementById('formFields');
-        const tableBody = document.getElementById('tableBody');
-        const countBadge = document.getElementById('countBadge');
-        const adminModeTag = document.getElementById('adminModeTag');
-        const actionHeader = document.getElementById('actionHeader');
-        const clearAllBtn = document.getElementById('clearAllBtn');
-        const clearOldBtn = document.getElementById('clearOldBtn');
-        const countdownDisplay = document.getElementById('countdownDisplay');
+        <div class="switch-row">
+          <div class="switch-label">
+            <strong>逐个揭晓</strong>
+            <span>开启：一个一个揭晓；关闭：一次性全部揭晓</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="oneByOneSwitch" />
+            <span class="slider"></span>
+          </label>
+        </div>
 
-        // 从 jsonkeeper 读取数据（GET 请求，无需鉴权）
-        async function fetchData() {
-            try {
-                const res = await fetch(API_URL, {
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (!res.ok) throw new Error('读取失败');
-                const data = await res.json();
-                allItems = Array.isArray(data) ? data : [];
-                renderTable();
-            } catch (e) {
-                console.error('读取数据失败', e);
-                if (allItems.length === 0) renderTable();
-            }
+        <button class="btn-reset-repeat" id="btnResetRepeat">重置防重复名单</button>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-title">
+          <span>抽取历史记录</span>
+          <button class="btn-clear-history" id="btnClearHistory">全部清空</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty" id="historyEmpty">暂无抽取记录</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // ===== 学生名单（已剔除 24号、45号、49号；44号为孙苧畅） =====
+    const students = [
+      { id: 1, name: "郑思恩" },
+      { id: 2, name: "张紫涵" },
+      { id: 3, name: "安靖妍" },
+      { id: 4, name: "董瀚元" },
+      { id: 5, name: "龙跃洋" },
+      { id: 6, name: "门芯琪" },
+      { id: 7, name: "程浩铭" },
+      { id: 8, name: "李卓妍" },
+      { id: 9, name: "全怡霖" },
+      { id: 10, name: "刘洪铭" },
+      { id: 11, name: "牟家诺" },
+      { id: 12, name: "金道彦" },
+      { id: 13, name: "李皓林" },
+      { id: 14, name: "李多晶" },
+      { id: 15, name: "吕孟燃" },
+      { id: 16, name: "刘松柏" },
+      { id: 17, name: "张子阳" },
+      { id: 18, name: "吕雨桐" },
+      { id: 19, name: "王瑀轩" },
+      { id: 20, name: "王帅博" },
+      { id: 21, name: "靳义博" },
+      { id: 22, name: "马强" },
+      { id: 23, name: "金艺玲" },
+      { id: 25, name: "郑旭阳" },
+      { id: 26, name: "尤祯雅" },
+      { id: 27, name: "孟洋" },
+      { id: 28, name: "刘庆健" },
+      { id: 29, name: "林恩慧" },
+      { id: 30, name: "周诗涵" },
+      { id: 31, name: "朱梓彤" },
+      { id: 32, name: "金可燐" },
+      { id: 33, name: "刘本仲" },
+      { id: 34, name: "左芮凡" },
+      { id: 35, name: "张博文" },
+      { id: 36, name: "徐君昊" },
+      { id: 37, name: "王珺瑶" },
+      { id: 38, name: "迟欣桐" },
+      { id: 39, name: "庞淏文" },
+      { id: 40, name: "邢梓铭" },
+      { id: 41, name: "范世林" },
+      { id: 42, name: "郑宇成" },
+      { id: 43, name: "林云飞" },
+      { id: 44, name: "孙苧畅" },
+      { id: 46, name: "权九淋" },
+      { id: 47, name: "王茗瑶" },
+      { id: 48, name: "闫广硕" }
+    ];
+
+    // ===== DOM 元素 =====
+    const stageEl = document.getElementById("stage");
+    const placeholderEl = document.getElementById("placeholder");
+    const resultsGridEl = document.getElementById("resultsGrid");
+    const btnDraw = document.getElementById("btnDraw");
+    const statusMsgEl = document.getElementById("statusMsg");
+
+    const countInput = document.getElementById("countInput");
+    const rangeStartInput = document.getElementById("rangeStart");
+    const rangeEndInput = document.getElementById("rangeEnd");
+    const noRepeatSwitch = document.getElementById("noRepeatSwitch");
+    const oneByOneSwitch = document.getElementById("oneByOneSwitch");
+    const btnResetRepeat = document.getElementById("btnResetRepeat");
+
+    const historyListEl = document.getElementById("historyList");
+    const historyEmptyEl = document.getElementById("historyEmpty");
+    const btnClearHistory = document.getElementById("btnClearHistory");
+    const poolTipEl = document.getElementById("poolTip");
+
+    // ===== 状态 =====
+    let drawnIds = new Set();   // 防重复已抽中集合
+    let historyRecords = [];    // 历史记录
+    let isDrawing = false;
+
+    // ===== 工具函数 =====
+    function formatTime(date) {
+      const h = String(date.getHours()).padStart(2, "0");
+      const m = String(date.getMinutes()).padStart(2, "0");
+      const s = String(date.getSeconds()).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getRangePool() {
+      let start = parseInt(rangeStartInput.value, 10);
+      let end = parseInt(rangeEndInput.value, 10);
+      if (isNaN(start)) start = 1;
+      if (isNaN(end)) end = 48;
+      if (start > end) [start, end] = [end, start];
+
+      return students.filter(s => s.id >= start && s.id <= end);
+    }
+
+    function updatePoolTip() {
+      const rangePool = getRangePool();
+      if (noRepeatSwitch.checked) {
+        const available = rangePool.filter(s => !drawnIds.has(s.id)).length;
+        poolTipEl.textContent = `当前范围 ${rangePool.length} 人｜剩余可抽 ${available} 人`;
+      } else {
+        poolTipEl.textContent = `当前范围 ${rangePool.length} 人｜防重复已关闭`;
+      }
+    }
+
+    function setStatus(msg) {
+      statusMsgEl.textContent = msg || "";
+    }
+
+    // ===== 渲染结果卡片 =====
+    function createResultCards(count) {
+      placeholderEl.style.display = "none";
+      resultsGridEl.style.display = "grid";
+      resultsGridEl.innerHTML = "";
+
+      const cards = [];
+      for (let i = 0; i < count; i++) {
+        const card = document.createElement("div");
+        card.className = "result-card rolling";
+        card.innerHTML = `
+          <div class="result-id">学号 --</div>
+          <div class="result-name">...</div>
+        `;
+        resultsGridEl.appendChild(card);
+        cards.push(card);
+      }
+      return cards;
+    }
+
+    function updateCard(card, student) {
+      card.querySelector(".result-id").textContent = `学号 ${student.id}`;
+      card.querySelector(".result-name").textContent = student.name;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // 单张卡片滚动动画，最终定格到 finalStudent
+    function rollOneCard(card, pool, duration = 900, finalStudent) {
+      return new Promise(resolve => {
+        const startTime = Date.now();
+        card.classList.add("rolling");
+        card.classList.remove("revealed");
+
+        const timer = setInterval(() => {
+          const randomStudent = pool[Math.floor(Math.random() * pool.length)];
+          updateCard(card, randomStudent);
+
+          const elapsed = Date.now() - startTime;
+          if (elapsed >= duration) {
+            clearInterval(timer);
+            updateCard(card, finalStudent);
+            card.classList.remove("rolling");
+            card.classList.add("revealed");
+            resolve();
+          }
+        }, 55);
+      });
+    }
+
+    // ===== 抽取主逻辑 =====
+    async function startDraw() {
+      if (isDrawing) return;
+
+      const rangePool = getRangePool();
+      if (rangePool.length === 0) {
+        alert("当前学号范围内没有可抽取的学生，请调整学号范围。");
+        return;
+      }
+
+      const noRepeat = noRepeatSwitch.checked;
+      const oneByOne = oneByOneSwitch.checked;
+
+      let availablePool = noRepeat
+        ? rangePool.filter(s => !drawnIds.has(s.id))
+        : rangePool;
+
+      if (availablePool.length === 0) {
+        alert("当前范围内所有学生都已被抽中（防重复开启中）。\n如需继续，请点击「重置防重复名单」或关闭防重复。");
+        return;
+      }
+
+      let count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 1) {
+        count = 1;
+        countInput.value = 1;
+      }
+
+      let actualCount = count;
+      let note = "";
+      if (actualCount > availablePool.length) {
+        actualCount = availablePool.length;
+        note = `可抽人数不足，已实际抽取 ${actualCount} 人`;
+      }
+
+      isDrawing = true;
+      btnDraw.disabled = true;
+      btnDraw.textContent = "抽取中...";
+      setStatus("");
+
+      // 随机选出中奖者
+      const shuffled = shuffle(availablePool);
+      const winners = shuffled.slice(0, actualCount);
+
+      // 创建卡片
+      const cards = createResultCards(actualCount);
+
+      try {
+        if (oneByOne) {
+          // 逐个揭晓
+          const displayPool = noRepeat ? availablePool : rangePool;
+          for (let i = 0; i < winners.length; i++) {
+            await rollOneCard(cards[i], displayPool, 800, winners[i]);
+            await sleep(220);
+          }
+        } else {
+          // 一次性全部揭晓
+          const displayPool = noRepeat ? availablePool : rangePool;
+          const startTime = Date.now();
+          const duration = 1200;
+
+          await new Promise(resolve => {
+            const timer = setInterval(() => {
+              cards.forEach(card => {
+                const randomStudent = displayPool[Math.floor(Math.random() * displayPool.length)];
+                updateCard(card, randomStudent);
+                card.classList.add("rolling");
+              });
+              if (Date.now() - startTime >= duration) {
+                clearInterval(timer);
+                resolve();
+              }
+            }, 55);
+          });
+
+          winners.forEach((winner, idx) => {
+            updateCard(cards[idx], winner);
+            cards[idx].classList.remove("rolling");
+            cards[idx].classList.add("revealed");
+          });
+        }
+      } finally {
+        // 更新防重复集合
+        if (noRepeat) {
+          winners.forEach(w => drawnIds.add(w.id));
         }
 
-        // 保存数据（PUT 请求，覆盖整个 JSON）
-        async function saveData(items) {
-            const res = await fetch(API_URL, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(items)
-            });
-            if (!res.ok) throw new Error('保存失败');
-            await fetchData();
-        }
+        // 写入历史记录
+        const record = {
+          time: formatTime(new Date()),
+          students: winners.map(w => ({ id: w.id, name: w.name }))
+        };
+        historyRecords.unshift(record);
+        renderHistory();
+        updatePoolTip();
 
-        async function addItem(type, name, extra) {
-            const newItem = { type, name, extra: extra || '', timestamp: Date.now() };
-            await saveData([...allItems, newItem]);
-        }
+        if (note) setStatus(note);
 
-        async function deleteItem(index) {
-            if (!isAdmin) return alert('仅管理员可删除');
-            const updated = allItems.filter((_, i) => i !== index);
-            await saveData(updated);
-        }
+        isDrawing = false;
+        btnDraw.disabled = false;
+        btnDraw.textContent = "开始抽取";
+      }
+    }
 
-        async function clearAll() {
-            if (!isAdmin || allItems.length === 0) return;
-            if (!confirm('确定要清空所有记录吗？')) return;
-            await saveData([]);
-        }
+    // ===== 历史记录渲染 =====
+    function renderHistory() {
+      historyListEl.innerHTML = "";
 
-        async function clearOld() {
-            if (!isAdmin) return;
-            const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-            const ts = todayStart.getTime();
-            const oldIndices = [];
-            allItems.forEach((item, i) => { if (item.timestamp && item.timestamp < ts) oldIndices.push(i); });
-            if (oldIndices.length === 0) return alert('没有今天之前的记录');
-            if (!confirm(`确定要删除 ${oldIndices.length} 条记录吗？`)) return;
-            await saveData(allItems.filter((_, i) => !oldIndices.includes(i)));
-        }
+      if (historyRecords.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "暂无抽取记录";
+        historyListEl.appendChild(empty);
+        return;
+      }
 
-        function renderForm() {
-            const isSong = currentType === 'song';
-            formFields.innerHTML = isSong ? `
-                <div class="form-group"><label>🎵 歌曲名</label><input type="text" id="nameInput" placeholder="例如：稻香" autocomplete="off"></div>
-                <div class="form-group"><label>🎤 歌手 (必填)</label><input type="text" id="extraInput" placeholder="例如：周杰伦" autocomplete="off"></div>
-                <button class="btn" id="submitBtn">➕ 提交点歌</button>
-            ` : `
-                <div class="form-group"><label>📺 节目名称</label><input type="text" id="nameInput" placeholder="例如：动物世界" autocomplete="off"></div>
-                <div class="form-group"><label>📝 备注 (选填)</label><input type="text" id="extraInput" placeholder="例如：BBC纪录片" autocomplete="off"></div>
-                <button class="btn" id="submitBtn">➕ 提交节目</button>
-            `;
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.addEventListener('click', async () => {
-                const name = document.getElementById('nameInput').value.trim();
-                const extra = document.getElementById('extraInput').value.trim();
-                if (isSong && (!name || !extra)) return alert('请完整填写歌曲名和歌手');
-                if (!isSong && !name) return alert('请填写节目名称');
-                submitBtn.disabled = true; submitBtn.textContent = '提交中...';
-                try {
-                    await addItem(currentType, name, extra || '');
-                    document.getElementById('nameInput').value = '';
-                    document.getElementById('extraInput').value = '';
-                } catch (e) {
-                    alert('提交失败，请检查网络或重试');
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = isSong ? '➕ 提交点歌' : '➕ 提交节目';
-                }
-            });
-        }
+      historyRecords.forEach((record, index) => {
+        const item = document.createElement("div");
+        item.className = "history-item";
 
-        function renderTable() {
-            let filtered = allItems;
-            if (filterMode === 'today') {
-                const today = new Date(); today.setHours(0,0,0,0);
-                filtered = allItems.filter(item => item.timestamp >= today.getTime());
-            }
-            const sorted = [...filtered].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            countBadge.textContent = filtered.length + '项';
-            if (sorted.length === 0) {
-                tableBody.innerHTML = '<tr class="empty-message"><td colspan="5">暂无记录</td></tr>';
-                return;
-            }
-            tableBody.innerHTML = sorted.map((item, idx) => {
-                const date = new Date(item.timestamp);
-                const timeStr = `${date.getMonth()+1}/${date.getDate()} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
-                const typeHtml = item.type === 'song' ? '<span class="type-badge">🎵 歌曲</span>' : '<span class="type-badge show">📺 节目</span>';
-                const deleteBtn = isAdmin ? `<button class="delete-btn" data-index="${idx}">✕</button>` : '';
-                return `<tr><td>${typeHtml}</td><td>${item.name}</td><td>${item.extra || '-'}</td><td>${timeStr}</td>${isAdmin ? `<td>${deleteBtn}</td>` : ''}</tr>`;
-            }).join('');
-            if (isAdmin) {
-                document.querySelectorAll('.delete-btn').forEach(btn => {
-                    btn.addEventListener('click', () => deleteItem(parseInt(btn.dataset.index)));
-                });
-            }
-        }
+        const namesText = record.students
+          .map(s => `${s.id}号 ${s.name}`)
+          .join("、");
 
-        function updateAdminUI() {
-            if (isAdmin) {
-                document.getElementById('adminStatus').innerHTML = '🔐 管理员模式（可管理）';
-                adminModeTag.style.display = 'inline-block';
-                clearAllBtn.style.display = 'inline-flex';
-                clearOldBtn.style.display = 'inline-flex';
-                actionHeader.style.display = '';
-                document.getElementById('loginBtn').style.display = 'none';
-                document.getElementById('logoutBtn').style.display = 'inline-flex';
-                document.getElementById('passwordInput').style.display = 'none';
-            } else {
-                document.getElementById('adminStatus').innerHTML = '🔓 游客模式（仅提交）';
-                adminModeTag.style.display = 'none';
-                clearAllBtn.style.display = 'none';
-                clearOldBtn.style.display = 'none';
-                actionHeader.style.display = 'none';
-                document.getElementById('loginBtn').style.display = 'inline-flex';
-                document.getElementById('logoutBtn').style.display = 'none';
-                document.getElementById('passwordInput').style.display = 'inline-block';
-            }
-        }
+        item.innerHTML = `
+          <div class="history-top">
+            <span class="history-time">${record.time}（共 ${record.students.length} 人）</span>
+            <button class="btn-del-one" title="删除这条记录">×</button>
+          </div>
+          <div class="history-names">${namesText}</div>
+        `;
 
-        document.getElementById('loginBtn').addEventListener('click', () => {
-            if (document.getElementById('passwordInput').value === ADMIN_PASSWORD) {
-                sessionStorage.setItem('isAdmin', 'true');
-                isAdmin = true;
-                updateAdminUI();
-                renderTable();
-                document.getElementById('passwordInput').value = '';
-            } else { alert('密码错误'); }
+        item.querySelector(".btn-del-one").addEventListener("click", () => {
+          historyRecords.splice(index, 1);
+          renderHistory();
         });
 
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            sessionStorage.removeItem('isAdmin');
-            isAdmin = false;
-            updateAdminUI();
-            renderTable();
-        });
+        historyListEl.appendChild(item);
+      });
+    }
 
-        document.querySelectorAll('.type-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentType = btn.dataset.type;
-                renderForm();
-            });
-        });
+    // ===== 事件绑定 =====
+    btnDraw.addEventListener("click", startDraw);
 
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                filterMode = btn.dataset.filter;
-                renderTable();
-            });
-        });
+    noRepeatSwitch.addEventListener("change", updatePoolTip);
+    rangeStartInput.addEventListener("input", updatePoolTip);
+    rangeEndInput.addEventListener("input", updatePoolTip);
 
-        clearAllBtn.addEventListener('click', clearAll);
-        clearOldBtn.addEventListener('click', clearOld);
+    // 重置防重复名单（独立功能，不影响历史记录）
+    btnResetRepeat.addEventListener("click", () => {
+      drawnIds.clear();
+      updatePoolTip();
+      setStatus("已重置防重复名单");
+      setTimeout(() => {
+        if (!isDrawing) setStatus("");
+      }, 1800);
+    });
 
-        function updateCountdown() {
-            const now = new Date();
-            const target = new Date(now);
-            target.setHours(WAKEUP_HOUR, WAKEUP_MINUTE, 0, 0);
-            let diff = target - now;
-            if (diff < 0) { countdownDisplay.textContent = '今天已过 ✨'; return; }
-            const h = Math.floor(diff / 3600000);
-            const m = Math.floor((diff % 3600000) / 60000);
-            const s = Math.floor((diff % 60000) / 1000);
-            countdownDisplay.textContent = `${h}时${m}分${s}秒`;
-        }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
+    // 全部清空历史记录（独立功能，不影响防重复名单）
+    btnClearHistory.addEventListener("click", () => {
+      if (historyRecords.length === 0) return;
+      if (confirm("确定要清空全部抽取历史记录吗？")) {
+        historyRecords = [];
+        renderHistory();
+      }
+    });
 
-        updateAdminUI();
-        renderForm();
-        fetchData();
-        setInterval(fetchData, 5000);
-    </script>
+    // 初始化
+    updatePoolTip();
+    renderHistory();
+  </script>
 </body>
 </html>
