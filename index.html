@@ -6,7 +6,6 @@
   <title>随机抽取</title>
   <style>
     :root {
-      /* 中调低饱和：浅灰蓝为主，搭配灰绿、藕粉点缀 */
       --bg: #d6e0e8;
       --panel: #edf2f6;
       --panel-2: #e3ebf1;
@@ -43,7 +42,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 4px 4px 0;
+      flex-wrap: wrap;
     }
 
     header h1 {
@@ -53,6 +54,13 @@
       color: var(--text);
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .header-tip {
       font-size: 18px;
       color: var(--text-sub);
@@ -60,6 +68,23 @@
       padding: 8px 16px;
       border-radius: 999px;
       border: 1px solid var(--border);
+    }
+
+    .btn-layout-toggle {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent-blue);
+      background: var(--panel);
+      color: var(--accent-blue-dark);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-layout-toggle:hover {
+      background: #e2edf4;
     }
 
     .layout {
@@ -85,7 +110,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* 左侧结果区 */
     .stage {
       flex: 1;
       padding: 28px;
@@ -160,7 +184,6 @@
       color: var(--accent-blue);
     }
 
-    /* 抽取按钮区 */
     .action-bar {
       padding: 20px 24px;
       display: flex;
@@ -206,7 +229,6 @@
       text-align: right;
     }
 
-    /* 右侧设置区 */
     .settings {
       padding: 20px 22px;
       display: flex;
@@ -289,7 +311,6 @@
       color: var(--text-sub);
     }
 
-    /* 自定义开关 */
     .switch {
       position: relative;
       display: inline-block;
@@ -334,7 +355,37 @@
       transform: translateX(26px);
     }
 
-    .btn-reset-repeat {
+    .btn-prob,
+    .btn-exclude {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent-green);
+      background: #eaf2ef;
+      color: #476659;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-prob:hover,
+    .btn-exclude:hover {
+      background: #dce9e4;
+    }
+
+    .btn-exclude {
+      border-color: var(--accent-blue);
+      background: #e6eef4;
+      color: var(--accent-blue-dark);
+    }
+
+    .btn-exclude:hover {
+      background: #d8e5ef;
+    }
+
+    .btn-reset-repeat,
+    .btn-reset-exclude {
       width: 100%;
       height: 44px;
       border-radius: 10px;
@@ -347,11 +398,11 @@
       transition: background 0.15s ease;
     }
 
-    .btn-reset-repeat:hover {
+    .btn-reset-repeat:hover,
+    .btn-reset-exclude:hover {
       background: #eedfe2;
     }
 
-    /* 历史记录区 */
     .history-panel {
       flex: 1;
       padding: 18px 20px;
@@ -441,24 +492,351 @@
       word-break: break-word;
     }
 
-    @media (max-width: 980px) {
-      .layout {
-        grid-template-columns: 1fr;
+    /* 弹窗公共样式 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 45, 56, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      width: min(860px, 100%);
+      max-height: 86vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(25, 38, 48, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .modal-close:hover {
+      background: var(--panel-2);
+    }
+
+    .modal-desc {
+      padding: 12px 22px;
+      font-size: 15px;
+      color: var(--text-sub);
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    .prob-list,
+    .exclude-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+
+    .prob-item,
+    .exclude-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .prob-item.custom {
+      border-color: var(--accent-green);
+      background: #f1f8f5;
+    }
+
+    .exclude-item {
+      cursor: pointer;
+      justify-content: flex-start;
+    }
+
+    .exclude-item:hover {
+      background: #eff5f9;
+    }
+
+    .exclude-item.excluded {
+      border-color: var(--danger);
+      background: #f8ecee;
+    }
+
+    .exclude-item.excluded .prob-name {
+      text-decoration: line-through;
+      color: #93666b;
+    }
+
+    .exclude-tag {
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .exclude-item.excluded .exclude-tag {
+      display: inline;
+    }
+
+    .prob-check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .prob-check,
+    .exclude-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .exclude-check {
+      accent-color: var(--danger);
+    }
+
+    .prob-id {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-blue-dark);
+      flex-shrink: 0;
+    }
+
+    .prob-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prob-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .prob-input {
+      width: 68px;
+      height: 36px;
+      padding: 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      outline: none;
+    }
+
+    .prob-input:disabled {
+      background: #e8eef3;
+      color: #9aaab8;
+      cursor: not-allowed;
+    }
+
+    .prob-input:focus {
+      border-color: var(--accent-green);
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+    }
+
+    .btn-reset-prob {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent-pink);
+      background: #f6ecee;
+      color: #7d555a;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset-prob:hover {
+      background: #eedfe2;
+    }
+
+    .btn-done-prob {
+      height: 42px;
+      padding: 0 26px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-done-prob:hover {
+      background: var(--accent-blue-dark);
+    }
+
+    /* 手机排版样式 */
+    @media (max-width: 900px) {
+      body:not(.layout-desktop) {
+        max-width: 540px;
+        margin: 0 auto;
+        width: 100%;
+        padding: 12px 12px 20px;
+        gap: 12px;
       }
-      .result-name {
-        font-size: 36px;
-      }
+      body:not(.layout-desktop) header h1 { font-size: 24px; }
+      body:not(.layout-desktop) .header-tip { font-size: 13px; padding: 6px 10px; }
+      body:not(.layout-desktop) .btn-layout-toggle { height: 34px; font-size: 13px; padding: 0 10px; }
+      body:not(.layout-desktop) .layout { grid-template-columns: 1fr; gap: 12px; }
+      body:not(.layout-desktop) .left-panel,
+      body:not(.layout-desktop) .right-panel { gap: 12px; }
+      body:not(.layout-desktop) .stage { min-height: 230px; padding: 14px; }
+      body:not(.layout-desktop) .stage-placeholder { font-size: 18px; }
+      body:not(.layout-desktop) .results-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+      body:not(.layout-desktop) .result-card { padding: 14px 10px; min-height: 96px; border-left-width: 7px; }
+      body:not(.layout-desktop) .result-id { font-size: 15px; }
+      body:not(.layout-desktop) .result-name { font-size: 26px; }
+      body:not(.layout-desktop) .action-bar { padding: 12px; flex-direction: column; align-items: stretch; gap: 8px; }
+      body:not(.layout-desktop) .btn-draw { height: 56px; font-size: 24px; letter-spacing: 4px; }
+      body:not(.layout-desktop) .status-msg { text-align: center; min-width: 0; font-size: 14px; }
+      body:not(.layout-desktop) .settings,
+      body:not(.layout-desktop) .history-panel { padding: 14px; gap: 12px; }
+      body:not(.layout-desktop) .panel-title { font-size: 18px; padding-bottom: 8px; }
+      body:not(.layout-desktop) .form-row { grid-template-columns: 1fr; gap: 10px; }
+      body:not(.layout-desktop) .field label { font-size: 15px; }
+      body:not(.layout-desktop) .field input[type="number"] { height: 40px; font-size: 17px; }
+      body:not(.layout-desktop) .switch-row { padding: 10px 12px; }
+      body:not(.layout-desktop) .switch-label strong { font-size: 16px; }
+      body:not(.layout-desktop) .switch-label span { font-size: 12px; }
+      body:not(.layout-desktop) .btn-prob,
+      body:not(.layout-desktop) .btn-exclude,
+      body:not(.layout-desktop) .btn-reset-repeat,
+      body:not(.layout-desktop) .btn-reset-exclude { height: 40px; font-size: 15px; }
+      body:not(.layout-desktop) .history-item { padding: 10px; }
+      body:not(.layout-desktop) .history-names { font-size: 15px; }
+      body:not(.layout-desktop) .prob-list,
+      body:not(.layout-desktop) .exclude-list { grid-template-columns: 1fr; padding: 12px 14px; }
+      body:not(.layout-desktop) .modal-box { max-height: 90vh; }
+      body:not(.layout-desktop) .modal-header h2 { font-size: 19px; }
+      body:not(.layout-desktop) .modal-desc { padding: 10px 14px; font-size: 13px; }
+      body:not(.layout-desktop) .modal-footer { padding: 10px 14px; }
+    }
+
+    body.layout-mobile {
+      max-width: 540px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 12px 12px 20px;
+      gap: 12px;
+    }
+    body.layout-mobile header h1 { font-size: 24px; }
+    body.layout-mobile .header-tip { font-size: 13px; padding: 6px 10px; }
+    body.layout-mobile .btn-layout-toggle { height: 34px; font-size: 13px; padding: 0 10px; }
+    body.layout-mobile .layout { grid-template-columns: 1fr; gap: 12px; }
+    body.layout-mobile .left-panel,
+    body.layout-mobile .right-panel { gap: 12px; }
+    body.layout-mobile .stage { min-height: 230px; padding: 14px; }
+    body.layout-mobile .stage-placeholder { font-size: 18px; }
+    body.layout-mobile .results-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    body.layout-mobile .result-card { padding: 14px 10px; min-height: 96px; border-left-width: 7px; }
+    body.layout-mobile .result-id { font-size: 15px; }
+    body.layout-mobile .result-name { font-size: 26px; }
+    body.layout-mobile .action-bar { padding: 12px; flex-direction: column; align-items: stretch; gap: 8px; }
+    body.layout-mobile .btn-draw { height: 56px; font-size: 24px; letter-spacing: 4px; }
+    body.layout-mobile .status-msg { text-align: center; min-width: 0; font-size: 14px; }
+    body.layout-mobile .settings,
+    body.layout-mobile .history-panel { padding: 14px; gap: 12px; }
+    body.layout-mobile .panel-title { font-size: 18px; padding-bottom: 8px; }
+    body.layout-mobile .form-row { grid-template-columns: 1fr; gap: 10px; }
+    body.layout-mobile .field label { font-size: 15px; }
+    body.layout-mobile .field input[type="number"] { height: 40px; font-size: 17px; }
+    body.layout-mobile .switch-row { padding: 10px 12px; }
+    body.layout-mobile .switch-label strong { font-size: 16px; }
+    body.layout-mobile .switch-label span { font-size: 12px; }
+    body.layout-mobile .btn-prob,
+    body.layout-mobile .btn-exclude,
+    body.layout-mobile .btn-reset-repeat,
+    body.layout-mobile .btn-reset-exclude { height: 40px; font-size: 15px; }
+    body.layout-mobile .history-item { padding: 10px; }
+    body.layout-mobile .history-names { font-size: 15px; }
+    body.layout-mobile .prob-list,
+    body.layout-mobile .exclude-list { grid-template-columns: 1fr; padding: 12px 14px; }
+    body.layout-mobile .modal-box { max-height: 90vh; }
+    body.layout-mobile .modal-header h2 { font-size: 19px; }
+    body.layout-mobile .modal-desc { padding: 10px 14px; font-size: 13px; }
+    body.layout-mobile .modal-footer { padding: 10px 14px; }
+
+    body.layout-desktop {
+      min-width: 960px;
+    }
+    body.layout-desktop .layout {
+      grid-template-columns: minmax(0, 1.65fr) minmax(360px, 0.85fr);
     }
   </style>
 </head>
 <body>
   <header>
     <h1>随机抽取</h1>
-    <div class="header-tip" id="poolTip">当前名单共 46 人</div>
+    <div class="header-right">
+      <div class="header-tip" id="poolTip">当前名单共 46 人</div>
+      <button class="btn-layout-toggle" id="btnLayoutToggle">切换为手机排版</button>
+    </div>
   </header>
 
   <div class="layout">
-    <!-- 左侧：抽取舞台 -->
     <div class="left-panel">
       <section class="panel stage" id="stage">
         <div class="stage-placeholder" id="placeholder">
@@ -473,7 +851,6 @@
       </section>
     </div>
 
-    <!-- 右侧：设置与历史 -->
     <div class="right-panel">
       <section class="panel settings">
         <div class="panel-title">抽取设置</div>
@@ -515,7 +892,10 @@
           </label>
         </div>
 
+        <button class="btn-prob" id="btnOpenProb">抽取概率设置</button>
+        <button class="btn-exclude" id="btnOpenExclude">临时剔除名单</button>
         <button class="btn-reset-repeat" id="btnResetRepeat">重置防重复名单</button>
+        <button class="btn-reset-exclude" id="btnResetExclude">重置临时剔除名单</button>
       </section>
 
       <section class="panel history-panel">
@@ -527,6 +907,42 @@
           <div class="history-empty" id="historyEmpty">暂无抽取记录</div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- 抽取概率设置弹窗 -->
+  <div class="modal-overlay" id="probModal" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>抽取概率设置</h2>
+        <button class="modal-close" id="btnCloseProbModal" title="关闭">×</button>
+      </div>
+      <div class="modal-desc">
+        默认所有人的抽取权重均为 1。勾选指定学生后可自定义输入权重：数值越大越容易被抽中；填 0 表示不参与抽取。
+      </div>
+      <div class="prob-list" id="probList"></div>
+      <div class="modal-footer">
+        <button class="btn-reset-prob" id="btnResetProb">恢复默认概率</button>
+        <button class="btn-done-prob" id="btnDoneProb">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 临时剔除名单弹窗 -->
+  <div class="modal-overlay" id="excludeModal" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>临时剔除名单</h2>
+        <button class="modal-close" id="btnCloseExcludeModal" title="关闭">×</button>
+      </div>
+      <div class="modal-desc">
+        勾选的学生将在后续抽取中被临时剔除，不会出现在抽取结果及滚动动画中。可随时重置或取消勾选。
+      </div>
+      <div class="exclude-list" id="excludeList"></div>
+      <div class="modal-footer">
+        <button class="btn-reset-prob" id="btnClearExcludeModal">清空剔除</button>
+        <button class="btn-done-prob" id="btnDoneExclude">完成</button>
+      </div>
     </div>
   </div>
 
@@ -582,7 +998,6 @@
     ];
 
     // ===== DOM 元素 =====
-    const stageEl = document.getElementById("stage");
     const placeholderEl = document.getElementById("placeholder");
     const resultsGridEl = document.getElementById("resultsGrid");
     const btnDraw = document.getElementById("btnDraw");
@@ -594,16 +1009,35 @@
     const noRepeatSwitch = document.getElementById("noRepeatSwitch");
     const oneByOneSwitch = document.getElementById("oneByOneSwitch");
     const btnResetRepeat = document.getElementById("btnResetRepeat");
+    const btnResetExclude = document.getElementById("btnResetExclude");
 
     const historyListEl = document.getElementById("historyList");
-    const historyEmptyEl = document.getElementById("historyEmpty");
     const btnClearHistory = document.getElementById("btnClearHistory");
     const poolTipEl = document.getElementById("poolTip");
 
+    const btnOpenProb = document.getElementById("btnOpenProb");
+    const probModal = document.getElementById("probModal");
+    const probListEl = document.getElementById("probList");
+    const btnCloseProbModal = document.getElementById("btnCloseProbModal");
+    const btnDoneProb = document.getElementById("btnDoneProb");
+    const btnResetProb = document.getElementById("btnResetProb");
+
+    const btnOpenExclude = document.getElementById("btnOpenExclude");
+    const excludeModal = document.getElementById("excludeModal");
+    const excludeListEl = document.getElementById("excludeList");
+    const btnCloseExcludeModal = document.getElementById("btnCloseExcludeModal");
+    const btnClearExcludeModal = document.getElementById("btnClearExcludeModal");
+    const btnDoneExclude = document.getElementById("btnDoneExclude");
+
+    const btnLayoutToggle = document.getElementById("btnLayoutToggle");
+
     // ===== 状态 =====
-    let drawnIds = new Set();   // 防重复已抽中集合
-    let historyRecords = [];    // 历史记录
+    let drawnIds = new Set();      // 防重复已抽中集合
+    let excludedIds = new Set();   // 临时剔除集合
+    let historyRecords = [];       // 历史记录
     let isDrawing = false;
+    const weightMap = new Map();   // 自定义权重：id -> weight（未设置默认 1）
+    let forcedLayout = null;       // null=自动, 'desktop'=电脑, 'mobile'=手机
 
     // ===== 工具函数 =====
     function formatTime(date) {
@@ -613,13 +1047,39 @@
       return `${h}:${m}:${s}`;
     }
 
-    function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+    function getWeight(student) {
+      return weightMap.has(student.id) ? weightMap.get(student.id) : 1;
+    }
+
+    function pickWeighted(pool) {
+      let total = 0;
+      for (const s of pool) {
+        const w = getWeight(s);
+        if (w > 0) total += w;
       }
-      return copy;
+      if (total <= 0) return null;
+
+      let r = Math.random() * total;
+      for (const s of pool) {
+        const w = getWeight(s);
+        if (w <= 0) continue;
+        r -= w;
+        if (r < 0) return s;
+      }
+      return pool.find(s => getWeight(s) > 0) || null;
+    }
+
+    function pickWeightedUnique(pool, count) {
+      const remaining = pool.filter(s => getWeight(s) > 0);
+      const winners = [];
+      while (winners.length < count && remaining.length > 0) {
+        const picked = pickWeighted(remaining);
+        if (!picked) break;
+        winners.push(picked);
+        const idx = remaining.findIndex(s => s.id === picked.id);
+        if (idx !== -1) remaining.splice(idx, 1);
+      }
+      return winners;
     }
 
     function getRangePool() {
@@ -634,19 +1094,32 @@
 
     function updatePoolTip() {
       const rangePool = getRangePool();
-      if (noRepeatSwitch.checked) {
-        const available = rangePool.filter(s => !drawnIds.has(s.id)).length;
-        poolTipEl.textContent = `当前范围 ${rangePool.length} 人｜剩余可抽 ${available} 人`;
-      } else {
-        poolTipEl.textContent = `当前范围 ${rangePool.length} 人｜防重复已关闭`;
+      const excludedInRange = rangePool.filter(s => excludedIds.has(s.id)).length;
+      const afterExclude = rangePool.filter(s => !excludedIds.has(s.id));
+
+      let text = `范围 ${rangePool.length} 人`;
+      if (excludedInRange > 0) {
+        text += `｜已剔除 ${excludedInRange} 人`;
       }
+
+      if (noRepeatSwitch.checked) {
+        const available = afterExclude.filter(s => !drawnIds.has(s.id)).length;
+        text += `｜剩余可抽 ${available} 人`;
+      } else {
+        text += `｜防重复已关闭`;
+      }
+
+      if (weightMap.size > 0) {
+        text += `｜自定义概率 ${weightMap.size} 人`;
+      }
+      poolTipEl.textContent = text;
     }
 
     function setStatus(msg) {
       statusMsgEl.textContent = msg || "";
     }
 
-    // ===== 渲染结果卡片 =====
+    // ===== 结果卡片 =====
     function createResultCards(count) {
       placeholderEl.style.display = "none";
       resultsGridEl.style.display = "grid";
@@ -675,7 +1148,6 @@
       return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    // 单张卡片滚动动画，最终定格到 finalStudent
     function rollOneCard(card, pool, duration = 900, finalStudent) {
       return new Promise(resolve => {
         const startTime = Date.now();
@@ -711,12 +1183,27 @@
       const noRepeat = noRepeatSwitch.checked;
       const oneByOne = oneByOneSwitch.checked;
 
+      // 先剔除临时名单
+      const afterExclude = rangePool.filter(s => !excludedIds.has(s.id));
+      if (afterExclude.length === 0) {
+        alert("当前范围内所有学生都已被临时剔除。\n请点击「重置临时剔除名单」或调整剔除名单。");
+        return;
+      }
+
+      // 再应用防重复
       let availablePool = noRepeat
-        ? rangePool.filter(s => !drawnIds.has(s.id))
-        : rangePool;
+        ? afterExclude.filter(s => !drawnIds.has(s.id))
+        : afterExclude;
 
       if (availablePool.length === 0) {
         alert("当前范围内所有学生都已被抽中（防重复开启中）。\n如需继续，请点击「重置防重复名单」或关闭防重复。");
+        return;
+      }
+
+      // 过滤权重为 0 的人
+      const positivePool = availablePool.filter(s => getWeight(s) > 0);
+      if (positivePool.length === 0) {
+        alert("当前可抽池中所有人的概率权重均为 0，无法抽取。\n请点击「抽取概率设置」调整权重。");
         return;
       }
 
@@ -728,8 +1215,8 @@
 
       let actualCount = count;
       let note = "";
-      if (actualCount > availablePool.length) {
-        actualCount = availablePool.length;
+      if (actualCount > positivePool.length) {
+        actualCount = positivePool.length;
         note = `可抽人数不足，已实际抽取 ${actualCount} 人`;
       }
 
@@ -738,24 +1225,17 @@
       btnDraw.textContent = "抽取中...";
       setStatus("");
 
-      // 随机选出中奖者
-      const shuffled = shuffle(availablePool);
-      const winners = shuffled.slice(0, actualCount);
-
-      // 创建卡片
-      const cards = createResultCards(actualCount);
+      const winners = pickWeightedUnique(positivePool, actualCount);
+      const cards = createResultCards(winners.length);
+      const displayPool = positivePool;
 
       try {
         if (oneByOne) {
-          // 逐个揭晓
-          const displayPool = noRepeat ? availablePool : rangePool;
           for (let i = 0; i < winners.length; i++) {
             await rollOneCard(cards[i], displayPool, 800, winners[i]);
             await sleep(220);
           }
         } else {
-          // 一次性全部揭晓
-          const displayPool = noRepeat ? availablePool : rangePool;
           const startTime = Date.now();
           const duration = 1200;
 
@@ -780,12 +1260,10 @@
           });
         }
       } finally {
-        // 更新防重复集合
         if (noRepeat) {
           winners.forEach(w => drawnIds.add(w.id));
         }
 
-        // 写入历史记录
         const record = {
           time: formatTime(new Date()),
           students: winners.map(w => ({ id: w.id, name: w.name }))
@@ -839,6 +1317,108 @@
       });
     }
 
+    // ===== 概率弹窗渲染 =====
+    function renderProbList() {
+      probListEl.innerHTML = "";
+      students.forEach(student => {
+        const isCustom = weightMap.has(student.id);
+        const weight = isCustom ? weightMap.get(student.id) : 1;
+        const checked = isCustom || weight !== 1;
+
+        const item = document.createElement("div");
+        item.className = "prob-item" + (checked ? " custom" : "");
+        item.innerHTML = `
+          <label class="prob-check-label">
+            <input type="checkbox" class="prob-check" ${checked ? "checked" : ""} />
+            <span class="prob-id">${student.id}号</span>
+            <span class="prob-name">${student.name}</span>
+          </label>
+          <div class="prob-input-wrap">
+            <span>权重</span>
+            <input type="number" class="prob-input" min="0" step="0.1" value="${weight}" ${checked ? "" : "disabled"} />
+          </div>
+        `;
+
+        const checkbox = item.querySelector(".prob-check");
+        const input = item.querySelector(".prob-input");
+
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            item.classList.add("custom");
+            input.disabled = false;
+            const val = parseFloat(input.value);
+            weightMap.set(student.id, isNaN(val) || val < 0 ? 1 : val);
+            if (isNaN(val)) input.value = 1;
+          } else {
+            item.classList.remove("custom");
+            input.disabled = true;
+            input.value = 1;
+            weightMap.delete(student.id);
+          }
+          updatePoolTip();
+        });
+
+        input.addEventListener("input", () => {
+          if (!checkbox.checked) return;
+          let val = parseFloat(input.value);
+          if (isNaN(val) || val < 0) val = 0;
+          weightMap.set(student.id, val);
+          updatePoolTip();
+        });
+
+        probListEl.appendChild(item);
+      });
+    }
+
+    // ===== 临时剔除弹窗渲染 =====
+    function renderExcludeList() {
+      excludeListEl.innerHTML = "";
+      students.forEach(student => {
+        const isExcluded = excludedIds.has(student.id);
+        const item = document.createElement("label");
+        item.className = "exclude-item" + (isExcluded ? " excluded" : "");
+        item.innerHTML = `
+          <input type="checkbox" class="exclude-check" ${isExcluded ? "checked" : ""} />
+          <span class="prob-id">${student.id}号</span>
+          <span class="prob-name">${student.name}</span>
+          <span class="exclude-tag">已剔除</span>
+        `;
+
+        const checkbox = item.querySelector(".exclude-check");
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            excludedIds.add(student.id);
+            item.classList.add("excluded");
+          } else {
+            excludedIds.delete(student.id);
+            item.classList.remove("excluded");
+          }
+          updatePoolTip();
+        });
+
+        excludeListEl.appendChild(item);
+      });
+    }
+
+    // ===== 排版切换 =====
+    function applyLayoutMode() {
+      document.body.classList.remove("layout-mobile", "layout-desktop");
+
+      if (forcedLayout === "mobile") {
+        document.body.classList.add("layout-mobile");
+        btnLayoutToggle.textContent = "切换为电脑排版";
+      } else if (forcedLayout === "desktop") {
+        document.body.classList.add("layout-desktop");
+        btnLayoutToggle.textContent = "切换为手机排版";
+      } else {
+        if (window.innerWidth <= 900) {
+          btnLayoutToggle.textContent = "切换为电脑排版";
+        } else {
+          btnLayoutToggle.textContent = "切换为手机排版";
+        }
+      }
+    }
+
     // ===== 事件绑定 =====
     btnDraw.addEventListener("click", startDraw);
 
@@ -846,7 +1426,6 @@
     rangeStartInput.addEventListener("input", updatePoolTip);
     rangeEndInput.addEventListener("input", updatePoolTip);
 
-    // 重置防重复名单（独立功能，不影响历史记录）
     btnResetRepeat.addEventListener("click", () => {
       drawnIds.clear();
       updatePoolTip();
@@ -856,7 +1435,15 @@
       }, 1800);
     });
 
-    // 全部清空历史记录（独立功能，不影响防重复名单）
+    btnResetExclude.addEventListener("click", () => {
+      excludedIds.clear();
+      updatePoolTip();
+      setStatus("已重置临时剔除名单");
+      setTimeout(() => {
+        if (!isDrawing) setStatus("");
+      }, 1800);
+    });
+
     btnClearHistory.addEventListener("click", () => {
       if (historyRecords.length === 0) return;
       if (confirm("确定要清空全部抽取历史记录吗？")) {
@@ -865,9 +1452,73 @@
       }
     });
 
+    // 概率弹窗事件
+    btnOpenProb.addEventListener("click", () => {
+      renderProbList();
+      probModal.style.display = "flex";
+    });
+
+    btnCloseProbModal.addEventListener("click", () => {
+      probModal.style.display = "none";
+    });
+
+    btnDoneProb.addEventListener("click", () => {
+      probModal.style.display = "none";
+      updatePoolTip();
+    });
+
+    btnResetProb.addEventListener("click", () => {
+      weightMap.clear();
+      renderProbList();
+      updatePoolTip();
+    });
+
+    probModal.addEventListener("click", e => {
+      if (e.target === probModal) probModal.style.display = "none";
+    });
+
+    // 临时剔除弹窗事件
+    btnOpenExclude.addEventListener("click", () => {
+      renderExcludeList();
+      excludeModal.style.display = "flex";
+    });
+
+    btnCloseExcludeModal.addEventListener("click", () => {
+      excludeModal.style.display = "none";
+    });
+
+    btnDoneExclude.addEventListener("click", () => {
+      excludeModal.style.display = "none";
+      updatePoolTip();
+    });
+
+    btnClearExcludeModal.addEventListener("click", () => {
+      excludedIds.clear();
+      renderExcludeList();
+      updatePoolTip();
+    });
+
+    excludeModal.addEventListener("click", e => {
+      if (e.target === excludeModal) excludeModal.style.display = "none";
+    });
+
+    // 排版切换事件
+    btnLayoutToggle.addEventListener("click", () => {
+      const isMobileNow =
+        forcedLayout === "mobile" ||
+        (forcedLayout === null && window.innerWidth <= 900);
+      forcedLayout = isMobileNow ? "desktop" : "mobile";
+      applyLayoutMode();
+    });
+
+    window.addEventListener("resize", () => {
+      if (forcedLayout === null) applyLayoutMode();
+    });
+
     // 初始化
     updatePoolTip();
     renderHistory();
+    applyLayoutMode();
   </script>
 </body>
 </html>
